@@ -1,0 +1,42 @@
+SPAREPLATE - BACKEND API TEST REPORT
+====================================
+Run at     : Wed Dec  2 01:10:10 IST 2026
+Node.js    : v24.21.0
+Command    : cd backend && npm test   (node:test + supertest, throwaway in-memory MongoDB per run)
+Covers     : auth, CORS, listings, browse filters, the full request -> accept -> pickup-code -> collect lifecycle,
+             partial acceptance, cancellations, withdrawal, expiry, permissions, demo data, public stats
+
+------------------------------------
+▶ auth
+  ✔ registers, returns the session user without the password hash, and logs in again (347.2714ms)
+  ✔ rejects duplicate emails and organization types that do not match the role (96.6308ms)
+✔ auth (1119.7773ms)
+▶ cors
+  ✔ lets the configured frontend origin call the API with credentials and nobody else (7.2578ms)
+✔ cors (7.5316ms)
+▶ listings
+  ✔ validates the pickup window against the best-before time (92.8646ms)
+  ✔ only lets donors create listings and hides contact details from anonymous visitors (199.3786ms)
+  ✔ filters the browse feed by search, diet and city (166.702ms)
+✔ listings (459.4992ms)
+▶ reservation lifecycle
+  ✔ runs request -> accept -> collect with a pickup code and progressive contact sharing (352.1785ms)
+  ✔ supports partial acceptance and auto-declines the rest once fully reserved (446.2246ms)
+  ✔ returns quantity to the listing when an accepted pickup is cancelled (322.1273ms)
+  ✔ keeps reservations private to their donor and receiver (277.1704ms)
+  ✔ withdrawing a listing closes its open requests (311.8112ms)
+  ✔ expires listings past best-before and lapses their pending requests (283.6329ms)
+  ✔ prevents editing quantity below what is already reserved (294.4365ms)
+✔ reservation lifecycle (2288.3861ms)
+▶ demo seed
+  ✔ loads consistent demo data (190.8433ms)
+✔ demo seed (191.0531ms)
+ℹ tests 14
+ℹ suites 5
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5860.8125
+exit code: 0

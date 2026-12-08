@@ -1,0 +1,118 @@
+SPAREPLATE - END-TO-END BROWSER TEST REPORT
+============================================
+Run started : Wed Dec 02 2026 01:08:56 GMT+0530 (India Standard Time)
+Run finished: Wed Dec 02 2026 01:10:02 GMT+0530 (India Standard Time)
+Browser     : Microsoft Edge (headless, via Playwright 1.65.1)
+App under test: frontend http://localhost:5173 (React/Vite) -> backend http://localhost:5000/api (Express/MongoDB)
+Viewports   : desktop 1366x860, mobile 390x844
+Accounts    : demo data (password spareplate123) - Saffron Courtyard Banquets (donor),
+              Roti Seva Foundation and Asha Children's Home (receivers)
+Every screenshot is also checked for horizontal overflow (page must not scroll sideways).
+
+RESULT: PASSED - 55 checks passed, 0 failed
+Unexpected browser console errors: 0
+
+--------------------------------------------
+PASS  P1    Landing page loads live listings and platform figures
+             screenshot: screenshots/01-public/01-landing.png
+PASS  P2    Browse shows all open listings sorted by pickup closing time
+             screenshot: screenshots/01-public/02-browse-all-food.png
+PASS  P3    Food-type filter: "Vegetarian" shows only vegetarian listings
+             screenshot: screenshots/01-public/03-browse-filter-vegetarian.png
+PASS  P4    City filter: "Mumbai" shows only Mumbai listings
+             screenshot: screenshots/01-public/04-browse-filter-city.png
+PASS  P5    Search finds listings by dish name ("biryani")
+             screenshot: screenshots/01-public/05-browse-search.png
+PASS  P6    Search with no matches shows a helpful empty state
+             screenshot: screenshots/01-public/06-browse-no-results.png
+PASS  P7    Listing detail for visitors hides the exact address and phone, prompts sign-in
+             screenshot: screenshots/01-public/07-listing-detail-signed-out.png
+PASS  P8    Registration: choose role (food provider / receiver) with role-specific organisation types
+             screenshot: screenshots/01-public/08-register-choose-role.png
+PASS  P9    Registration validation: missing fields are flagged inline
+             screenshot: screenshots/01-public/09-register-validation.png
+PASS  P10   Sign-in page with demo accounts
+             screenshot: screenshots/01-public/10-sign-in.png
+PASS  P11   Wrong password is rejected with a clear message
+             screenshot: screenshots/01-public/11-sign-in-wrong-password.png
+PASS  P12   Show/hide password toggle
+PASS  P13   Unknown URL shows a 404 page
+             screenshot: screenshots/01-public/12-page-not-found.png
+PASS  P14   Protected pages redirect signed-out visitors to sign-in
+PASS  D1    Donor signs in and sees overview: requests to answer, scheduled pickups, live listings, activity
+             screenshot: screenshots/02-donor/01-overview.png
+PASS  D2    Browser tab shows the number of requests waiting, e.g. "(2) Overview · Spareplate"
+PASS  D3    My listings: table with availability, pickup window, request counts and status tabs
+             screenshot: screenshots/02-donor/02-my-listings.png
+PASS  D4    New listing form validates required fields inline
+             screenshot: screenshots/02-donor/03-new-listing-validation.png
+PASS  D5    New listing form filled: food, diet mark, allergens, quantity, timing, pickup point
+             screenshot: screenshots/02-donor/04-new-listing-filled.png
+PASS  D6    Publishing creates the listing and opens its management page
+             screenshot: screenshots/02-donor/05-listing-published.png
+PASS  D7    Edit listing form opens pre-filled
+             screenshot: screenshots/02-donor/06-edit-listing.png
+PASS  R1    Receiver signs in and sees upcoming pickups (with code), pending requests, food closing soon nearby
+             screenshot: screenshots/03-receiver/01-overview.png
+PASS  R2    Browse opens filtered to the receiver’s own city
+             screenshot: screenshots/03-receiver/02-browse-own-city.png
+PASS  R3    Request form on a listing: quantity, pickup time slot within the window, note
+             screenshot: screenshots/03-receiver/03-request-form.png
+PASS  R4    Sending the request shows it as "Awaiting response" with a timeline
+             screenshot: screenshots/03-receiver/04-request-sent.png
+PASS  R5    Requesting more than is available is rejected inline
+             screenshot: screenshots/03-receiver/05-over-quantity-error.png
+PASS  R6    A second receiver requests part of the same listing
+PASS  D8    Donor Requests page lists every request needing a response
+             screenshot: screenshots/02-donor/07-requests-needs-response.png
+PASS  D9    Donor accepts a request (stock is reserved, receiver gets a pickup code)
+             screenshot: screenshots/02-donor/08-request-accepted.png
+PASS  D10   Donor declines a request with a reason (inline, no pop-up)
+             screenshot: screenshots/02-donor/09-decline-with-reason.png
+PASS  D11   After declining, the quantity breakdown shows 25 scheduled and 15 still available
+             screenshot: screenshots/02-donor/10-quantity-breakdown.png
+PASS  R7    Accepted receiver sees the 4-digit pickup code and the donor’s phone number
+             screenshot: screenshots/03-receiver/06-pickup-code.png
+PASS  R8    Request detail: timeline, pickup point with Google Maps directions, donor contact
+             screenshot: screenshots/03-receiver/07-request-detail-timeline.png
+PASS  R9    Declined receiver sees the donor’s reason
+             screenshot: screenshots/03-receiver/08-declined-with-reason.png
+PASS  D12   At handover the donor enters the receiver’s code
+             screenshot: screenshots/02-donor/11-handover-enter-code.png
+PASS  D13   A wrong pickup code is rejected
+             screenshot: screenshots/02-donor/12-handover-wrong-code.png
+PASS  D14   The correct code confirms the handover
+             screenshot: screenshots/02-donor/13-handover-confirmed.png
+PASS  R10   Receiver’s request history shows the collection
+             screenshot: screenshots/03-receiver/09-collected-history.png
+PASS  R11   Completed request timeline: requested -> accepted -> collected
+             screenshot: screenshots/03-receiver/10-collected-timeline.png
+PASS  R12   Receiver cancels a pending request with a reason
+             screenshot: screenshots/03-receiver/11-cancel-request.png
+PASS  R13   Cancelled request moves to the closed history
+             screenshot: screenshots/03-receiver/12-cancelled-history.png
+PASS  D15   Donor withdraws the rest of a listing with a reason
+             screenshot: screenshots/02-donor/14-withdraw-listing.png
+PASS  D16   Withdrawn listing disappears from browse
+PASS  D17   "List again" copies a past listing with fresh pickup times
+             screenshot: screenshots/02-donor/15-list-again.png
+PASS  D18   Account settings: organisation profile and password change
+             screenshot: screenshots/02-donor/16-account-settings.png
+PASS  D19   Role protection: a donor cannot open receiver-only actions, a receiver cannot open donor pages
+PASS  M1    Mobile: landing page
+             screenshot: screenshots/04-mobile/01-landing.png
+PASS  M2    Mobile: browse with filters expanded inline
+             screenshot: screenshots/04-mobile/02-browse-filters.png
+PASS  M3    Mobile: donor overview with inline accept/decline
+             screenshot: screenshots/04-mobile/03-donor-overview.png
+PASS  M4    Mobile: navigation menu
+             screenshot: screenshots/04-mobile/04-navigation-menu.png
+PASS  M5    Mobile: my listings table becomes labelled rows
+             screenshot: screenshots/04-mobile/05-my-listings.png
+PASS  M6    Mobile: new listing form
+             screenshot: screenshots/04-mobile/06-new-listing-form.png
+PASS  M7    Mobile: receiver overview with pickup code and directions
+             screenshot: screenshots/04-mobile/07-receiver-overview.png
+PASS  M8    Mobile: listing detail with request form
+             screenshot: screenshots/04-mobile/08-listing-request-form.png
+PASS  C1    Frontend can also call the backend directly across origins (CORS with login cookie)

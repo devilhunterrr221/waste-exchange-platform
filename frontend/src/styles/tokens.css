@@ -1,0 +1,65 @@
+/*
+  Spareplate design tokens.
+  Warm paper background and deep leaf green for the brand; terracotta is reserved for time pressure
+  (pickup windows closing) so urgency always reads the same way.
+*/
+:root {
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  /* Surfaces */
+  --bg: #f6f3ec;
+  --surface: #ffffff;
+  --surface-muted: #f0ece2;
+  --surface-sunken: #ebe6da;
+
+  /* Text */
+  --ink: #1d2420;
+  --ink-2: #4b544e;
+  --ink-3: #747d77;
+
+  /* Lines */
+  --line: #e3ddd0;
+  --line-strong: #cbc3b2;
+
+  /* Brand */
+  --brand: #2b5a43;
+  --brand-hover: #214836;
+  --brand-soft: #e4ede6;
+  --brand-ink: #1f4532;
+
+  /* Urgency */
+  --accent: #b4532a;
+  --accent-soft: #f7e6dc;
+
+  /* Status */
+  --green: #2f6b3e;
+  --green-soft: #e2efe4;
+  --blue: #2d5b85;
+  --blue-soft: #e2ecf5;
+  --amber: #8a5a00;
+  --amber-soft: #f9eed3;
+  --red: #a3372f;
+  --red-soft: #f6e1de;
+  --neutral: #5f6661;
+  --neutral-soft: #ebe9e3;
+
+  /* Shape & depth */
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 1px 2px rgba(29, 36, 32, 0.06);
+  --shadow-pop: 0 8px 28px rgba(29, 36, 32, 0.14);
+  --focus-ring: 0 0 0 3px rgba(43, 90, 67, 0.28);
+
+  /* Layout */
+  --container: 1180px;
+  --gutter: 24px;
+  --header-h: 60px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gutter: 16px;
+  }
+}
