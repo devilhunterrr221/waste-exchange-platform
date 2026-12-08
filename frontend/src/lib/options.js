@@ -2,15 +2,25 @@ export const CITY_SUGGESTIONS = ['Pune', 'Mumbai', 'Bengaluru', 'Delhi', 'Hydera
 
 export const ALLERGENS = ['dairy', 'gluten', 'nuts', 'peanuts', 'egg', 'soy', 'fish', 'shellfish', 'sesame'];
 
-export const PICKUP_WITHIN_OPTIONS = [
-  { value: '', label: 'Any time' },
-  { value: '2', label: 'Next 2 hours' },
-  { value: '6', label: 'Next 6 hours' },
-  { value: '24', label: 'Next 24 hours' },
+/** "Expiry window" presets in the List Surplus Food drawer. */
+export const EXPIRY_WINDOWS = [
+  { value: '2', label: '2 h' },
+  { value: '4', label: '4 h' },
+  { value: '6', label: '6 h' },
+  { value: '12', label: '12 h' },
+  { value: '24', label: '24 h' },
+  { value: 'custom', label: 'Custom' },
+];
+
+export const READY_FROM = [
+  { value: '0', label: 'Ready now' },
+  { value: '30', label: 'In 30 min' },
+  { value: '60', label: 'In 1 hour' },
+  { value: '120', label: 'In 2 hours' },
 ];
 
 export const SORT_OPTIONS = [
-  { value: 'expiring', label: 'Pickup closing soonest' },
+  { value: 'expiring', label: 'Expiring soonest' },
   { value: 'newest', label: 'Newest first' },
-  { value: 'quantity', label: 'Largest quantity' },
+  { value: 'weight', label: 'Heaviest first' },
 ];

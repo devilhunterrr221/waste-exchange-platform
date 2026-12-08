@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 
-// The tab title is "<page> · Spareplate", prefixed with a count of items needing action, e.g. "(3) Requests · Spareplate".
+// The tab title is "<page> · Spare Plate", prefixed with a count of items needing action, e.g. "(3) Requests · Spare Plate".
 let pageTitle = '';
 let badge = 0;
 
 function render() {
-  const base = pageTitle ? `${pageTitle} · Spareplate` : 'Spareplate · Surplus food exchange';
+  const base = pageTitle ? `${pageTitle} · Spare Plate` : 'Spare Plate · Surplus food rescue';
   document.title = badge > 0 ? `(${badge}) ${base}` : base;
 }
 

@@ -6,10 +6,10 @@ export class ApiError extends Error {
   }
 }
 
-// Base URL of the Spareplate backend API. Defaults to the dev-server proxy; set VITE_API_URL to call the API directly.
+// Base URL of the Spare Plate backend API. Defaults to the dev-server proxy; set VITE_API_URL to call the API directly.
 const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
-const isEmpty =(v) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
+const isEmpty = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
 
 const toQuery = (params) => {
   if (!params) return '';
@@ -27,7 +27,7 @@ async function request(method, path, body) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, 'Could not reach Spareplate. Check your connection and try again.');
+    throw new ApiError(0, 'Could not reach Spare Plate. Check your connection and try again.');
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
@@ -39,4 +39,5 @@ export const api = {
   get: (path, params) => request('GET', path + toQuery(params)),
   post: (path, body = {}) => request('POST', path, body),
   put: (path, body) => request('PUT', path, body),
+  patch: (path, body) => request('PATCH', path, body),
 };

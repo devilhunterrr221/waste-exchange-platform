@@ -1,86 +1,58 @@
-SPAREPLATE - FRONTEND PRODUCTION BUILD REPORT
-=============================================
-Run at     : Wed Dec  2 01:10:16 IST 2026
+SPARE PLATE - FRONTEND PRODUCTION BUILD REPORT
+==============================================
+Run at     : Tue Dec  8 20:27:25 IST 2026
 Node.js    : v24.21.0
-Command    : cd frontend && npm run build   (Vite production build; pages are split into lazily loaded chunks)
+Command    : cd frontend && npm run build   (Vite + Tailwind CSS; pages, drawers and the map load as separate chunks)
 
----------------------------------------------
+----------------------------------------------
 vite v8.4.0 building client environment for production...
 transforming...
-✓ 2302 modules transformed.
+✓ 2793 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                                                     0.73 kB │ gzip:   0.42 kB
-dist/assets/ibm-plex-sans-vietnamese-400-normal-fK1oJ5dG.woff       6.39 kB
-dist/assets/ibm-plex-sans-vietnamese-600-normal-DgdngZtN.woff       6.58 kB
-dist/assets/ibm-plex-sans-vietnamese-500-normal-BEb3_waV.woff       6.58 kB
-dist/assets/ibm-plex-sans-vietnamese-400-normal-DG4YqDda.woff2      8.20 kB
-dist/assets/ibm-plex-sans-vietnamese-500-normal-e4dixQRQ.woff2      8.41 kB
-dist/assets/ibm-plex-sans-vietnamese-600-normal-DpPYBSTl.woff2      8.46 kB
-dist/assets/ibm-plex-sans-greek-400-normal-D9ESIMu3.woff            8.76 kB
-dist/assets/ibm-plex-sans-greek-500-normal-CuWXN6rf.woff            9.14 kB
-dist/assets/ibm-plex-sans-greek-600-normal-D-CqTdkO.woff            9.22 kB
-dist/assets/ibm-plex-sans-greek-400-normal-_efipK4i.woff2           9.94 kB
-dist/assets/ibm-plex-sans-cyrillic-ext-400-normal-Dsrv2Tcn.woff    10.28 kB
-dist/assets/ibm-plex-sans-greek-600-normal-DzTrcv_p.woff2          10.36 kB
-dist/assets/ibm-plex-sans-greek-500-normal-JMMifIXV.woff2          10.37 kB
-dist/assets/ibm-plex-sans-cyrillic-ext-500-normal-DB5PtV2g.woff    10.59 kB
-dist/assets/ibm-plex-sans-cyrillic-ext-600-normal-Bz0x94Yp.woff    10.61 kB
-dist/assets/fraunces-vietnamese-wght-normal-CnvboYUG.woff2         11.57 kB
-dist/assets/ibm-plex-sans-cyrillic-ext-400-normal-g30qAdWV.woff2   12.14 kB
-dist/assets/ibm-plex-sans-cyrillic-ext-600-normal-DUMzJB7m.woff2   12.30 kB
-dist/assets/ibm-plex-sans-cyrillic-ext-500-normal-Cs5J6C77.woff2   12.30 kB
-dist/assets/ibm-plex-sans-cyrillic-400-normal-BTotfTJu.woff        13.51 kB
-dist/assets/ibm-plex-sans-cyrillic-500-normal-ByOcLdNv.woff        13.85 kB
-dist/assets/ibm-plex-sans-cyrillic-600-normal-BGq0mW3O.woff        13.88 kB
-dist/assets/ibm-plex-sans-latin-ext-400-normal-RBey6euL.woff       14.36 kB
-dist/assets/ibm-plex-sans-latin-ext-500-normal-D0aIdm-b.woff       14.73 kB
-dist/assets/ibm-plex-sans-latin-ext-600-normal-DIrixKbi.woff       14.77 kB
-dist/assets/ibm-plex-sans-cyrillic-400-normal-DZqxrq2p.woff2       14.80 kB
-dist/assets/ibm-plex-sans-cyrillic-500-normal-CocWQlwt.woff2       15.00 kB
-dist/assets/ibm-plex-sans-cyrillic-600-normal-71GNu3SW.woff2       15.04 kB
-dist/assets/ibm-plex-sans-latin-ext-400-normal-C5H60-Va.woff2      15.98 kB
-dist/assets/ibm-plex-sans-latin-ext-600-normal-DOrvGEcy.woff2      16.44 kB
-dist/assets/ibm-plex-sans-latin-ext-500-normal-DakdToA3.woff2      16.45 kB
-dist/assets/ibm-plex-sans-latin-400-normal-CYLoc0-x.woff           22.10 kB
-dist/assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2          22.58 kB
-dist/assets/ibm-plex-sans-latin-600-normal-Cu4Hd6ag.woff           23.87 kB
-dist/assets/ibm-plex-sans-latin-500-normal-BgVn5rGT.woff           23.91 kB
-dist/assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2          24.18 kB
-dist/assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2          24.25 kB
-dist/assets/fraunces-latin-ext-wght-normal-Ca2vKHc0.woff2          33.58 kB
-dist/assets/fraunces-latin-wght-normal-ukD16Tqj.woff2              36.62 kB
-dist/assets/index-DPFarRc3.css                                     43.04 kB │ gzip:   8.81 kB
-dist/assets/arrow-right-DOcWO4b0.js                                 0.19 kB │ gzip:   0.17 kB
-dist/assets/search-DaFXc0JV.js                                      0.20 kB │ gzip:   0.18 kB
-dist/assets/map-pin-B1FYKHnD.js                                     0.28 kB │ gzip:   0.24 kB
-dist/assets/inbox-CUxbh3hH.js                                       0.31 kB │ gzip:   0.24 kB
-dist/assets/options-D_aCycv0.js                                     0.47 kB │ gzip:   0.27 kB
-dist/assets/Tabs-CK2q9Yob.js                                        0.49 kB │ gzip:   0.31 kB
-dist/assets/store-V9wDhbN5.js                                       0.52 kB │ gzip:   0.30 kB
-dist/assets/repeat-DrzBX7XK.js                                      0.54 kB │ gzip:   0.33 kB
-dist/assets/Deadline-OlNpqGnG.js                                    0.65 kB │ gzip:   0.44 kB
-dist/assets/NotFound-BMtUD0qZ.js                                    0.65 kB │ gzip:   0.37 kB
-dist/assets/Status-BUXU9GBk.js                                      0.70 kB │ gzip:   0.41 kB
-dist/assets/PageHeader-AIBzGJUp.js                                  1.09 kB │ gzip:   0.47 kB
-dist/assets/ListingRow-CgMgrkm4.js                                  1.63 kB │ gzip:   0.70 kB
-dist/assets/Timeline-BSdh-mUK.js                                    1.84 kB │ gzip:   0.72 kB
-dist/assets/format-BXkK3Iqo.js                                      2.01 kB │ gzip:   0.97 kB
-dist/assets/Login-A5dGllnf.js                                       2.17 kB │ gzip:   1.07 kB
-dist/assets/RequestItem-CAeh7-Jr.js                                 2.89 kB │ gzip:   1.17 kB
-dist/assets/useForm-CqhBTP__.js                                     2.91 kB │ gzip:   1.25 kB
-dist/assets/Account-CRNCAQ8Y.js                                     3.14 kB │ gzip:   1.15 kB
-dist/assets/FoodMarks-BeVJAMT_.js                                   4.06 kB │ gzip:   1.75 kB
-dist/assets/RequestDetail-DY5X9P_R.js                               4.09 kB │ gzip:   1.52 kB
-dist/assets/Requests-CMZp1xqs.js                                    4.15 kB │ gzip:   1.70 kB
-dist/assets/MyListings-D3jwR-Mz.js                                  4.66 kB │ gzip:   1.82 kB
-dist/assets/Register-7VmcSe39.js                                    4.66 kB │ gzip:   2.10 kB
-dist/assets/DirectionsLink-IBJnFZLL.js                              4.67 kB │ gzip:   1.91 kB
-dist/assets/Landing-Bn9m84JF.js                                     4.96 kB │ gzip:   1.88 kB
-dist/assets/Browse-DiU4KLhh.js                                      5.69 kB │ gzip:   2.38 kB
-dist/assets/ListingEditor-Db7D2SFI.js                               7.20 kB │ gzip:   2.69 kB
-dist/assets/Overview-DtMWgJeK.js                                    7.82 kB │ gzip:   2.68 kB
-dist/assets/ListingDetail-Dtm2WM0w.js                              11.71 kB │ gzip:   3.87 kB
-dist/assets/index-hEx2gQcq.js                                     320.02 kB │ gzip: 101.67 kB
+dist/index.html                            1.11 kB │ gzip:   0.55 kB
+dist/assets/index-DUdR61Ai.css            59.36 kB │ gzip:  15.28 kB
+dist/assets/check-Dym0xl6G.js              0.15 kB │ gzip:   0.16 kB
+dist/assets/search-CNmA8VBj.js             0.20 kB │ gzip:   0.18 kB
+dist/assets/map-pin-DV-CuzHn.js            0.28 kB │ gzip:   0.24 kB
+dist/assets/repeat-DyKVgX8x.js             0.30 kB │ gzip:   0.22 kB
+dist/assets/pencil-9y_e7NGR.js             0.30 kB │ gzip:   0.24 kB
+dist/assets/useNow-BYee5WSz.js             0.31 kB │ gzip:   0.23 kB
+dist/assets/inbox-VNW4pVCW.js              0.31 kB │ gzip:   0.24 kB
+dist/assets/user-plus-B1C7aMqA.js          0.34 kB │ gzip:   0.25 kB
+dist/assets/truck-NuppG63R.js              0.43 kB │ gzip:   0.28 kB
+dist/assets/package-check-Deagm3MF.js      0.44 kB │ gzip:   0.29 kB
+dist/assets/options-B2Qc8W_T.js            0.62 kB │ gzip:   0.31 kB
+dist/assets/useForm-BaiXsYSe.js            0.64 kB │ gzip:   0.42 kB
+dist/assets/NotFound-DaduPzmv.js           0.77 kB │ gzip:   0.44 kB
+dist/assets/person-cycling-CPLjvgK-.js     0.84 kB │ gzip:   0.48 kB
+dist/assets/Countdown-CpPtZh3E.js          0.93 kB │ gzip:   0.56 kB
+dist/assets/PageHeader-DeiYNYiS.js         0.98 kB │ gzip:   0.55 kB
+dist/assets/LocationPicker-D_yhrCfV.js     1.62 kB │ gzip:   0.95 kB
+dist/assets/DirectionsLink-BxpIY6Lg.js     1.85 kB │ gzip:   0.98 kB
+dist/assets/CourierDrawer-DI-E4-b6.js      1.89 kB │ gzip:   1.00 kB
+dist/assets/Status-Bq7Qm0Tp.js             1.96 kB │ gzip:   0.94 kB
+dist/assets/useDebounced-DmmQ1Qto.js       2.02 kB │ gzip:   1.03 kB
+dist/assets/Drawer-Gs2XmO0f.js             2.07 kB │ gzip:   0.98 kB
+dist/assets/Timeline-4Sq3SSHs.js           2.66 kB │ gzip:   1.09 kB
+dist/assets/Login--091Y5t7.js              2.76 kB │ gzip:   1.33 kB
+dist/assets/Field-ls4y9SPd.js              3.00 kB │ gzip:   1.24 kB
+dist/assets/DispatchActions-ByWnPaWT.js    3.32 kB │ gzip:   1.55 kB
+dist/assets/ClaimActions-LZWmr_va.js       3.72 kB │ gzip:   1.58 kB
+dist/assets/Browse-fE-sTqzc.js             4.22 kB │ gzip:   1.95 kB
+dist/assets/FeedRow-BKnCz11M.js            4.27 kB │ gzip:   1.77 kB
+dist/assets/Register-BKE2HxGr.js           4.74 kB │ gzip:   2.05 kB
+dist/assets/Account-DOscBr5R.js            4.79 kB │ gzip:   1.96 kB
+dist/assets/Requests-C23QKH2M.js           5.21 kB │ gzip:   2.11 kB
+dist/assets/MyListings-DKtPzu2c.js         5.79 kB │ gzip:   2.11 kB
+dist/assets/ClaimDrawer-rpWrS6x7.js        6.15 kB │ gzip:   2.57 kB
+dist/assets/DispatchMap-osshhN5W.js        6.45 kB │ gzip:   2.98 kB
+dist/assets/Landing-CogLGQqu.js            6.88 kB │ gzip:   2.72 kB
+dist/assets/RequestDetail-CNfI0GW3.js      7.16 kB │ gzip:   2.70 kB
+dist/assets/ListingDrawer-DXgy9bJW.js      7.69 kB │ gzip:   2.91 kB
+dist/assets/ListingDetail-Coaub8W9.js     12.82 kB │ gzip:   4.20 kB
+dist/assets/Console-CovZiWVW.js           27.80 kB │ gzip:   8.19 kB
+dist/assets/TileLayer-CP3GF24K.js        354.56 kB │ gzip: 105.95 kB
+dist/assets/index-CrndATBN.js            488.96 kB │ gzip: 160.11 kB
 
-✓ built in 990ms
+✓ built in 887ms

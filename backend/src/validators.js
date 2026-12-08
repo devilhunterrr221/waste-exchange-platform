@@ -1,12 +1,14 @@
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import {
+  COURIER_KINDS,
   DIET_TYPES,
+  FEED_GROUPS,
   FOOD_CATEGORIES,
   ORG_TYPES,
   RESERVATION_STATUS,
   ROLES,
   STORAGE_TYPES,
-  UNITS,
   optionValues,
 } from './constants.js';
 
@@ -22,6 +24,19 @@ const optionalDate = z.preprocess(
   (v) => (v === '' || v === null ? undefined : v),
   date('Enter a valid date and time').optional(),
 );
+/** Weight in kg, to one decimal place. */
+const kg = (label) =>
+  z.coerce
+    .number({ message: `Enter ${label}` })
+    .min(0.1, 'Must be at least 0.1 kg')
+    .max(10000, 'That is more than one batch can hold')
+    .transform((n) => Math.round(n * 10) / 10);
+const point = z
+  .object({ lat: z.coerce.number().min(-90).max(90), lng: z.coerce.number().min(-180).max(180) })
+  .nullable()
+  .optional();
+const objectId = (message) => z.string().refine((v) => mongoose.isValidObjectId(v), { message });
+const role = z.enum(Object.values(ROLES));
 /** Comma separated list in a query string, filtered to known values. */
 const csvOf = (values) =>
   z
@@ -44,10 +59,17 @@ const profileFields = {
   city: requiredText('City', 60),
   area: optionalText(80),
   address: optionalText(240),
+  location: point,
 };
 
-const orgTypeMatchesRole = (value, ctx) => {
-  const allowed = optionValues(ORG_TYPES[value.role] ?? []);
+const roles = z
+  .array(role, { message: 'Choose how you will use Spare Plate' })
+  .min(1, 'Choose how you will use Spare Plate')
+  .transform((r) => [...new Set(r)]);
+
+/** The organisation type must belong to one of the account's roles. */
+const orgTypeMatchesRoles = (value, ctx) => {
+  const allowed = value.roles.flatMap((r) => optionValues(ORG_TYPES[r] ?? []));
   if (!allowed.includes(value.organization.type)) {
     ctx.addIssue({ code: 'custom', path: ['organization', 'type'], message: 'Choose an organization type' });
   }
@@ -58,25 +80,26 @@ export const registerSchema = z
     ...profileFields,
     email: z.string().trim().toLowerCase().email({ message: 'Enter a valid email address' }),
     password: z.string().min(8, 'Use at least 8 characters').max(72, 'Password is too long'),
-    role: z.enum(Object.values(ROLES), { message: 'Choose how you will use Spareplate' }),
+    roles,
     organization,
   })
-  .superRefine(orgTypeMatchesRole);
+  .superRefine(orgTypeMatchesRoles);
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email({ message: 'Enter a valid email address' }),
   password: z.string().min(1, 'Enter your password'),
 });
 
-/** Role cannot change, so the org type is checked against the stored role in the controller. */
-export const profileSchema = z.object({ ...profileFields, organization });
+export const profileSchema = z.object({ ...profileFields, organization, roles }).superRefine(orgTypeMatchesRoles);
 
 export const passwordSchema = z.object({
   currentPassword: z.string().min(1, 'Enter your current password'),
   newPassword: z.string().min(8, 'Use at least 8 characters').max(72, 'Password is too long'),
 });
 
-/* ---------- Listings ---------- */
+export const viewQuerySchema = z.object({ as: role.optional() });
+
+/* ---------- Listings (food batches) ---------- */
 
 export const listingSchema = z
   .object({
@@ -84,8 +107,7 @@ export const listingSchema = z
     description: optionalText(1000),
     category: enumOf(FOOD_CATEGORIES, 'Choose a category'),
     dietType: enumOf(DIET_TYPES, 'Choose a diet type'),
-    quantity: z.coerce.number({ message: 'Enter a quantity' }).int('Use a whole number').min(1, 'Quantity must be at least 1').max(100000),
-    unit: enumOf(UNITS, 'Choose a unit'),
+    weightKg: kg('the weight in kg'),
     storage: enumOf(STORAGE_TYPES, 'Choose how it is stored').default('room_temp'),
     allergens: z.array(z.string().trim().min(1).max(30)).max(10).default([]),
     preparedAt: optionalDate,
@@ -98,6 +120,7 @@ export const listingSchema = z
       city: requiredText('City', 60),
       instructions: optionalText(300),
       contactPhone: phone,
+      location: point,
     }),
   })
   .superRefine((v, ctx) => {
@@ -115,10 +138,15 @@ export const browseQuerySchema = z.object({
   city: z.string().trim().max(60).optional(),
   category: csvOf(optionValues(FOOD_CATEGORIES)),
   diet: csvOf(optionValues(DIET_TYPES)),
+  group: z.enum(optionValues(FEED_GROUPS)).optional().catch(undefined),
+  urgent: z
+    .string()
+    .optional()
+    .transform((v) => v === 'true' || v === '1'),
   within: z.coerce.number().int().positive().max(168).optional(),
-  sort: z.enum(['expiring', 'newest', 'quantity']).catch('expiring').default('expiring'),
+  sort: z.enum(['expiring', 'newest', 'weight']).catch('expiring').default('expiring'),
   page,
-  limit: limit(50, 20),
+  limit: limit(100, 30),
 });
 
 export const myListingsQuerySchema = z.object({
@@ -129,24 +157,44 @@ export const myListingsQuerySchema = z.object({
 
 export const reasonSchema = z.object({ reason: optionalText(300) });
 
-/* ---------- Reservations ---------- */
+/* ---------- Reservations (claims), dispatch ---------- */
 
 export const reservationSchema = z.object({
-  quantity: z.coerce.number({ message: 'Enter a quantity' }).int('Use a whole number').min(1, 'Request at least 1'),
+  weightKg: kg('how many kg you need'),
   pickupEta: date('Choose when you will pick up'),
   note: optionalText(500),
+  courierId: objectId('Choose a van or volunteer').optional().or(z.literal('').transform(() => undefined)),
 });
 
-export const acceptSchema = z.object({
-  quantity: z.coerce.number().int('Use a whole number').min(1, 'Accept at least 1').optional(),
-});
+export const acceptSchema = z.object({ weightKg: kg('the kg to accept').optional() });
 
 export const collectSchema = z.object({
   code: z.string().trim().regex(/^\d{4}$/, { message: 'Enter the 4-digit pickup code' }),
 });
 
+export const assignSchema = z.object({ courierId: objectId('Choose a van or volunteer') });
+
+export const temperatureSchema = z.object({
+  celsius: z.coerce
+    .number({ message: 'Enter the temperature in °C' })
+    .min(-40, 'Check the reading: below -40°C')
+    .max(120, 'Check the reading: above 120°C')
+    .transform((n) => Math.round(n * 10) / 10),
+});
+
 export const reservationsQuerySchema = z.object({
   status: csvOf(Object.values(RESERVATION_STATUS)),
+  as: role.optional(),
   page,
   limit: limit(100, 50),
 });
+
+export const courierSchema = z.object({
+  name: requiredText('Name', 80),
+  kind: enumOf(COURIER_KINDS, 'Choose a vehicle type'),
+  vehicle: optionalText(80),
+  phone,
+  capacityKg: z.coerce.number({ message: 'Enter the capacity in kg' }).int('Use whole kg').min(1).max(5000),
+});
+
+export const courierUpdateSchema = z.object({ onDuty: z.boolean() });

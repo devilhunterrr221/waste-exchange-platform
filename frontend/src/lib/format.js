@@ -1,4 +1,4 @@
-import { UNITS } from './constants.js';
+import { mealsFromKg } from './constants.js';
 
 const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
@@ -11,7 +11,8 @@ const longDateFmt = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'num
 
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
-export const formatTime = (value) => timeFmt.format(new Date(value)).replace(/\s?(am|pm)$/i, (m) => ` ${m.trim().toLowerCase()}`);
+export const formatTime = (value) =>
+  timeFmt.format(new Date(value)).replace(/\s?(am|pm)$/i, (m) => ` ${m.trim().toLowerCase()}`);
 
 export function formatDay(value, now = Date.now()) {
   const diff = Math.round((startOfDay(new Date(value)) - startOfDay(new Date(now))) / DAY);
@@ -32,16 +33,18 @@ export function formatWindow(start, end, now) {
     : `${formatDayTime(start, now)} – ${formatDayTime(end, now)}`;
 }
 
-export function formatDuration(ms) {
-  if (ms < MINUTE) return 'under a minute';
-  if (ms < HOUR) return `${Math.floor(ms / MINUTE)} min`;
+/** "1h 14m", "45m", "2d 3h" - compact for dense rows. */
+export function formatCountdown(ms) {
+  if (ms <= 0) return '0m';
+  if (ms < HOUR) return `${Math.max(1, Math.floor(ms / MINUTE))}m`;
   if (ms < DAY) {
     const h = Math.floor(ms / HOUR);
     const m = Math.floor((ms % HOUR) / MINUTE);
-    return m ? `${h} h ${m} min` : `${h} h`;
+    return m ? `${h}h ${m}m` : `${h}h`;
   }
   const d = Math.floor(ms / DAY);
-  return `${d} day${d > 1 ? 's' : ''}`;
+  const h = Math.floor((ms % DAY) / HOUR);
+  return h ? `${d}d ${h}h` : `${d}d`;
 }
 
 export function formatRelative(value, now = Date.now()) {
@@ -52,20 +55,22 @@ export function formatRelative(value, now = Date.now()) {
   return formatDayTime(value, now);
 }
 
-const SINGULAR = { servings: 'serving', packets: 'packet', trays: 'tray', boxes: 'box', litres: 'litre' };
+/** 12 -> "12 kg", 12.5 -> "12.5 kg". */
+export const formatKg = (kg) => `${Number(kg ?? 0).toLocaleString(LOCALE, { maximumFractionDigits: 1 })} kg`;
 
-export function formatUnit(unit, amount) {
-  const label = UNITS.find((u) => u.value === unit)?.label ?? unit;
-  return amount === 1 ? (SINGULAR[unit] ?? label) : label;
-}
+export const formatMeals = (kg) => {
+  const n = mealsFromKg(kg);
+  return `${n.toLocaleString(LOCALE)} meal${n === 1 ? '' : 's'}`;
+};
 
-export const formatQuantity = (amount, unit) => `${Number(amount).toLocaleString(LOCALE)} ${formatUnit(unit, amount)}`;
-
-/** Urgency bands for pickup deadlines, so countdowns are coloured the same everywhere. */
-export function urgencyOf(ms) {
-  if (ms <= 0) return 'closed';
-  if (ms < HOUR) return 'critical';
-  if (ms < 3 * HOUR) return 'soon';
+/**
+ * Expiry pressure, shared by the feed bars, countdowns and map pins:
+ * critical (< 1 h) terracotta, urgent (< 2 h) burnt amber, then normal.
+ */
+export function urgencyOf(msLeft) {
+  if (msLeft <= 0) return 'expired';
+  if (msLeft < HOUR) return 'critical';
+  if (msLeft < 2 * HOUR) return 'urgent';
   return 'normal';
 }
 
@@ -89,3 +94,11 @@ export function pickupSlots(start, end, now = Date.now()) {
   for (let t = first; t <= new Date(end).getTime(); t += 15 * MINUTE) slots.push(new Date(t));
   return slots;
 }
+
+export const initials = (name = '') =>
+  name
+    .split(/\s+/)
+    .filter((w) => /[A-Za-z]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');

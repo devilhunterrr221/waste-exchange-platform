@@ -1,6 +1,7 @@
-import { ORG_TYPES, optionValues } from '../constants.js';
+import { cityCenter } from '../constants.js';
 import { SESSION_COOKIE, sessionCookieOptions, signSession } from '../middleware/auth.js';
 import { User } from '../models/User.js';
+import { avatarImage } from '../services/images.js';
 import { ApiError } from '../utils/ApiError.js';
 
 const startSession = (res, user) => res.cookie(SESSION_COOKIE, signSession(user), sessionCookieOptions);
@@ -10,7 +11,12 @@ export async function register(req, res) {
   if (await User.exists({ email: profile.email })) {
     throw ApiError.conflict('An account with this email already exists');
   }
-  const user = await User.create({ ...profile, passwordHash: await User.hashPassword(password) });
+  const user = await User.create({
+    ...profile,
+    location: profile.location ?? cityCenter(profile.city),
+    avatarUrl: avatarImage(profile.organization.type, profile.email),
+    passwordHash: await User.hashPassword(password),
+  });
   startSession(res, user);
   res.status(201).json({ user });
 }
@@ -36,12 +42,15 @@ export function me(req, res) {
 }
 
 export async function updateProfile(req, res) {
-  if (!optionValues(ORG_TYPES[req.user.role]).includes(req.body.organization.type)) {
-    throw ApiError.badRequest('Please correct the highlighted fields', { 'organization.type': 'Choose an organization type' });
-  }
-  req.user.set(req.body);
-  await req.user.save();
-  res.json({ user: req.user });
+  const user = req.user;
+  const typeChanged = user.organization.type !== req.body.organization.type;
+  user.set({
+    ...req.body,
+    location: req.body.location ?? user.location ?? cityCenter(req.body.city),
+  });
+  if (typeChanged || !user.avatarUrl) user.avatarUrl = avatarImage(user.organization.type, user.email);
+  await user.save();
+  res.json({ user });
 }
 
 export async function changePassword(req, res) {

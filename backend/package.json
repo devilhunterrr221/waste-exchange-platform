@@ -2,7 +2,7 @@
   "name": "spareplate-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Spareplate REST API - Node.js, Express and MongoDB",
+  "description": "Spare Plate REST API - Node.js, Express and MongoDB",
   "type": "module",
   "main": "src/index.js",
   "engines": {

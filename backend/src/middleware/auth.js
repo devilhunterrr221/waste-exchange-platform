@@ -13,8 +13,8 @@ export const sessionCookieOptions = {
   path: '/',
 };
 
-export const signSession = (user) =>
-  jwt.sign({ sub: user.id, role: user.role }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
+// Roles are read from the database on every request, so the token only carries the user id.
+export const signSession = (user) => jwt.sign({ sub: user.id }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
 
 async function resolveUser(req) {
   const header = req.get('authorization');
@@ -40,9 +40,24 @@ export async function requireAuth(req, _res, next) {
   next();
 }
 
+const ROLE_NAMES = { donor: 'donor', receiver: 'NGO' };
+
 export const requireRole = (role) => (req, _res, next) => {
-  if (req.user?.role !== role) {
-    return next(ApiError.forbidden(`Only ${role} accounts can do this`));
+  if (!req.user?.hasRole(role)) {
+    return next(ApiError.forbidden(`Only ${ROLE_NAMES[role]} accounts can do this`));
   }
   next();
 };
+
+/**
+ * The view a request is made in (?as=donor|receiver). Accounts holding both roles pick one;
+ * single-role accounts always act in their own role.
+ */
+export function viewRole(req) {
+  const requested = req.validated?.as ?? req.query?.as;
+  if (requested) {
+    if (!req.user.hasRole(requested)) throw ApiError.forbidden('Your account does not have this view');
+    return requested;
+  }
+  return req.user.roles[0];
+}

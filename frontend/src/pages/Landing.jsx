@@ -1,152 +1,160 @@
-import { ArrowRight, Inbox } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
+import { ArrowRight, Check, ClipboardCheck, HandHeart, Inbox, PackageCheck, Store, Thermometer, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useBrowseListings, usePublicStats } from '../api/hooks.js';
-import { formatQuantity } from '../lib/format.js';
-import { ListingRow } from '../components/listings/ListingRow.jsx';
-import { ButtonLink } from '../components/ui/Button.jsx';
+import { useFeed, usePublicStats } from '../api/hooks.js';
+import { FeedRow } from '../components/console/FeedRow.jsx';
 import { EmptyState, ErrorState, LoadingRows } from '../components/ui/Feedback.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { formatKg } from '../lib/format.js';
 
 const STEPS = [
-  {
-    title: 'List the surplus',
-    body: 'Say what the food is, how much is left, when it was prepared and the window in which it can be collected.',
-  },
-  {
-    title: 'Receivers request it',
-    body: 'NGOs, shelters and volunteers nearby request the quantity they can use and say when they will arrive.',
-  },
-  {
-    title: 'Accept and share a code',
-    body: 'Once the donor accepts, the receiver gets a 4-digit pickup code and both sides see each other’s phone number.',
-  },
-  {
-    title: 'Hand over',
-    body: 'The donor enters the code at handover. Both sides keep a record of every pickup.',
-  },
+  { icon: Store, title: 'Kitchen lists the batch', body: 'Weight, storage (hot cambro, chilled, ambient), expiry window and the exact pickup pin.' },
+  { icon: HandHeart, title: 'NGO claims & assigns', body: 'A dispatch hub claims what it can use and assigns a van or volunteer with spare capacity.' },
+  { icon: Thermometer, title: 'Code + temperature at pickup', body: 'The courier shows a 4-digit code at handover and logs the food temperature against FSSAI limits.' },
+  { icon: PackageCheck, title: 'Delivered and counted', body: 'Drop-off is confirmed, the courier is freed, and the meals are added to today’s rescue count.' },
 ];
 
-/** Live, aggregate platform figures. Hidden until loaded and never shown as fabricated numbers. */
-function PlatformFigures() {
+function Figures() {
   const { data } = usePublicStats();
-  if (!data) return null;
-  const { collected, openListings, donors, receivers } = data;
-  const month = new Intl.DateTimeFormat('en-IN', { month: 'long' }).format(new Date());
-
+  if (!data) return <div className="h-[62px]" />;
+  const items = [
+    { label: `Rescued in ${new Intl.DateTimeFormat('en-IN', { month: 'long' }).format(new Date())}`, value: data.month.meals.toLocaleString('en-IN'), unit: `meals · ${formatKg(data.month.kg)}` },
+    { label: 'Live batches now', value: data.openBatches, unit: 'open' },
+    { label: 'Kitchens / NGOs', value: `${data.donors} / ${data.receivers}`, unit: 'on Spare Plate' },
+  ];
   return (
-    <dl className="landing-figures">
-      {collected.pickups > 0 && (
-        <div>
-          <dt>Collected in {month}</dt>
-          <dd>{collected.quantities.slice(0, 2).map((q) => formatQuantity(q.total, q.unit)).join(' · ')}</dd>
-          <dd className="landing-figures__sub">
-            across {collected.pickups} pickup{collected.pickups > 1 ? 's' : ''}
+    <dl className="landing-figures grid grid-cols-3 divide-x divide-line-soft overflow-hidden rounded-lg border border-line-soft bg-alabaster">
+      {items.map((i) => (
+        <div key={i.label} className="min-w-0 px-3 py-2.5 sm:px-4">
+          <dt className="truncate text-[11px] font-medium text-muted">{i.label}</dt>
+          <dd className="mono text-[17px] leading-tight font-semibold text-charcoal">
+            {i.value} <span className="block truncate text-[11px] font-medium text-muted sm:inline">{i.unit}</span>
           </dd>
         </div>
-      )}
-      <div>
-        <dt>Open for pickup now</dt>
-        <dd>
-          {openListings} listing{openListings === 1 ? '' : 's'}
-        </dd>
-      </div>
-      <div>
-        <dt>Organisations</dt>
-        <dd>
-          {donors} food providers · {receivers} receivers
-        </dd>
-      </div>
+      ))}
     </dl>
   );
 }
 
 export default function Landing() {
   useDocumentTitle('');
-  const { data, isPending, error, refetch } = useBrowseListings({ sort: 'expiring', limit: 5 });
+  const { data, isPending, error, refetch } = useFeed({ sort: 'expiring', limit: 6 });
 
   return (
     <div className="landing">
-      <section className="landing-intro container">
-        <div className="landing-intro__text">
-          <p className="eyebrow">For kitchens, canteens, caterers and the people who feed others</p>
-          <h1 className="landing-title">Food left over tonight should feed someone tonight.</h1>
-          <p className="lead">
-            Restaurants, hotels, college canteens and event caterers post surplus food with a pickup window. NGOs,
-            shelters and volunteers reserve what they can use and collect it before it spoils.
+      <section className="mx-auto grid max-w-[1360px] gap-10 px-4 pt-10 pb-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14 lg:px-6 lg:pt-14">
+        <div className="flex flex-col gap-5 lg:pt-4">
+          <p className="eyebrow text-moss-2">Food rescue logistics for kitchens and NGO dispatch hubs</p>
+          <h1 className="text-[32px] leading-[1.1] font-extrabold tracking-[-0.025em] text-charcoal sm:text-[42px]">
+            Surplus food, dispatched before it expires.
+          </h1>
+          <p className="max-w-xl text-[15px] leading-relaxed text-ink">
+            Restaurants, hotels, college canteens and caterers list surplus batches with weight, storage and an expiry window. NGO dispatch hubs claim
+            them, assign a van or volunteer, and verify the handover with a pickup code and a temperature reading.
           </p>
-          <div className="cta-row">
-            <ButtonLink to="/register?role=donor" variant="primary">
-              I have surplus food
-            </ButtonLink>
-            <ButtonLink to="/register?role=receiver">I collect food for others</ButtonLink>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/register?role=donor" className="btn btn-primary h-10 px-4">
+              <Store size={15} aria-hidden /> I have surplus food
+            </Link>
+            <Link to="/register?role=receiver" className="btn btn-secondary h-10 px-4">
+              <Truck size={15} aria-hidden /> We run an NGO dispatch hub
+            </Link>
           </div>
-          <p className="muted small">
-            Already on Spareplate? <Link to="/login">Sign in</Link>
+          <p className="text-[13px] text-muted">
+            Already on Spare Plate?{' '}
+            <Link to="/login" className="font-semibold text-moss-2 hover:underline">
+              Sign in
+            </Link>
           </p>
-          <PlatformFigures />
+          <Figures />
         </div>
 
-        <div className="landing-feed">
-          <div className="landing-feed__header">
-            <h2>Available for pickup now</h2>
+        <div className="panel overflow-hidden">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <h2 className="text-[13.5px] font-bold">Live surplus, expiring first</h2>
             {data?.total > 0 && (
-              <Link to="/browse" className="with-icon">
-                All {data.total} listings <ArrowRight size={15} aria-hidden />
+              <Link to="/browse" className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-moss-2 hover:underline">
+                All {data.total} batches <ArrowRight size={13} aria-hidden />
               </Link>
             )}
           </div>
           {isPending ? (
-            <LoadingRows rows={4} />
+            <LoadingRows rows={5} />
           ) : error ? (
-            <ErrorState error={error} onRetry={refetch} />
+            <ErrorState error={error} onRetry={refetch} className="m-4" />
           ) : data.items.length ? (
-            <ul className="listing-list listing-list--plain">
-              {data.items.map((listing) => (
-                <ListingRow key={listing.id} listing={listing} />
-              ))}
+            <ul>
+              <AnimatePresence initial={false}>
+                {data.items.map((l) => (
+                  <FeedRow key={l.id} listing={l} />
+                ))}
+              </AnimatePresence>
             </ul>
           ) : (
-            <EmptyState icon={Inbox} title="Nothing is waiting for pickup right now" compact>
-              Most surplus is posted after lunch and dinner service.
+            <EmptyState icon={Inbox} title="Nothing waiting for pickup right now" compact>
+              Most surplus is listed after lunch and dinner service.
             </EmptyState>
           )}
         </div>
       </section>
 
-      <section className="landing-band">
-        <div className="container">
-          <h2 className="landing-heading">How a pickup works</h2>
-          <ol className="steps">
-            {STEPS.map((step, i) => (
-              <li key={step.title} className="steps__item">
-                <span className="steps__num">{i + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
+      <section className="border-y border-line bg-alabaster">
+        <div className="mx-auto max-w-[1360px] px-4 py-12 lg:px-6">
+          <h2 className="mb-6 text-[20px] font-bold tracking-[-0.01em]">How a rescue runs</h2>
+          <ol className="grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-4">
+            {STEPS.map(({ icon: Icon, title, body }, i) => (
+              <li key={title} className="bg-alabaster p-5">
+                <div className="mb-3 flex items-center gap-2.5">
+                  <span className="grid size-8 place-items-center rounded-md bg-moss-tint text-moss-2">
+                    <Icon size={16} aria-hidden />
+                  </span>
+                  <span className="mono text-[11px] font-semibold text-muted">STEP {i + 1}</span>
+                </div>
+                <h3 className="text-[14px] font-bold">{title}</h3>
+                <p className="mt-1 text-[13px] text-ink">{body}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className="landing-roles container">
-        <div>
-          <h2 className="landing-heading">For food providers</h2>
-          <ul className="checklist">
-            <li>Post a listing in under a minute from the kitchen or the banquet floor.</li>
-            <li>Accept full or partial requests; quantities update automatically.</li>
-            <li>Confirm every handover with a code, so you know who collected what.</li>
-            <li>Keep a monthly record of food shared from your kitchen.</li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="landing-heading">For NGOs, shelters and volunteers</h2>
-          <ul className="checklist">
-            <li>See what is available in your city, sorted by how soon pickup closes.</li>
-            <li>Filter by vegetarian, vegan or non-vegetarian food and by category.</li>
-            <li>Get the pickup address, contact number and code once accepted.</li>
-            <li>Track every request from sent to collected.</li>
-          </ul>
-        </div>
+      <section className="mx-auto grid max-w-[1360px] gap-10 px-4 py-12 md:grid-cols-2 lg:px-6">
+        {[
+          {
+            title: 'For kitchens',
+            icon: Store,
+            items: [
+              'List a batch in under a minute from the pass or the banquet floor.',
+              'Accept full or partial claims; weights update automatically.',
+              'See which van is coming and confirm every handover with a code.',
+              'Track meals rescued from your kitchen every day.',
+            ],
+          },
+          {
+            title: 'For NGO dispatch hubs',
+            icon: ClipboardCheck,
+            items: [
+              'One feed of live surplus in your city, ordered by expiry.',
+              'Assign vans and volunteers by capacity; see routes on the map.',
+              'Log food temperatures at pickup and keep photo verification.',
+              'Mark deliveries to free couriers for the next run.',
+            ],
+          },
+        ].map(({ title, icon: Icon, items }) => (
+          <div key={title}>
+            <h2 className="mb-3 flex items-center gap-2 text-[17px] font-bold">
+              <Icon size={18} className="text-moss-2" aria-hidden /> {title}
+            </h2>
+            <ul className="divide-y divide-line-soft border-y border-line-soft">
+              {items.map((t) => (
+                <li key={t} className="flex gap-2.5 py-2.5 text-[13.5px] text-ink">
+                  <Check size={15} className="mt-0.5 shrink-0 text-leaf" aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
     </div>
   );

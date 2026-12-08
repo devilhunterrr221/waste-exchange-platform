@@ -1,0 +1,127 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+/*
+  Spare Plate design tokens.
+  Warm linen canvas, deep forest moss brand, terracotta / burnt amber reserved for expiry pressure,
+  leaf green for verified and safe states, charcoal for primary text.
+*/
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --color-linen: #f8f7f4;
+  --color-alabaster: #ffffff;
+  --color-stone: #efece6;
+  --color-stone-deep: #e7e3da;
+  --color-line: #e2ddd5;
+  --color-line-soft: #e4e0d8;
+
+  --color-moss: #1b3b2b;
+  --color-moss-2: #28523c;
+  --color-moss-soft: #e6eee8;
+  --color-moss-tint: #f1f5f1;
+
+  --color-terracotta: #c2410c;
+  --color-terracotta-soft: #fbeae2;
+  --color-ember: #d97706;
+  --color-ember-soft: #fcf1de;
+  --color-leaf: #15803d;
+  --color-leaf-soft: #e4f2e8;
+
+  --color-charcoal: #18181b;
+  --color-ink: #3f3f46;
+  --color-muted: #6b6a63;
+  --color-faint: #9a978d;
+
+  --shadow-hairline: 0 1px 0 rgb(24 24 27 / 0.04);
+  --shadow-lift: 0 1px 2px rgb(24 24 27 / 0.05), 0 4px 12px -6px rgb(24 24 27 / 0.08);
+  --shadow-drawer: -12px 0 32px -12px rgb(24 24 27 / 0.18);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-linen font-sans text-[14px] leading-relaxed text-charcoal antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-moss-2;
+  }
+  ::selection {
+    @apply bg-moss-soft;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-9 items-center justify-center gap-2 rounded-md border border-transparent px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply h-8 px-2.5 text-[12.5px];
+  }
+  .btn-primary {
+    @apply bg-gradient-to-r from-moss to-moss-2 text-white shadow-hairline hover:from-[#163223] hover:to-[#224a35];
+  }
+  .btn-secondary {
+    @apply border-line bg-alabaster text-charcoal hover:bg-stone;
+  }
+  .btn-ghost {
+    @apply text-ink hover:bg-stone hover:text-charcoal;
+  }
+  .btn-danger {
+    @apply border-[#ecc9bb] bg-alabaster text-terracotta hover:bg-terracotta-soft;
+  }
+  .input {
+    @apply h-9 w-full rounded-md border border-line bg-alabaster px-3 text-[13.5px] text-charcoal placeholder:text-faint transition-colors focus:border-moss-2 focus:outline-none focus:ring-2 focus:ring-moss/15 aria-[invalid=true]:border-terracotta disabled:bg-stone disabled:text-muted;
+  }
+  textarea.input {
+    @apply h-auto min-h-20 py-2 leading-snug;
+  }
+  /* The arrow is a lucide ChevronDown rendered by the <Select> component. */
+  select.input {
+    @apply appearance-none pr-8;
+  }
+  .label {
+    @apply text-[12.5px] font-semibold text-ink;
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold tracking-[0.08em] text-muted uppercase;
+  }
+  .panel {
+    @apply rounded-lg border border-line bg-alabaster;
+  }
+  .mono {
+    @apply font-mono tracking-tight;
+  }
+}
+
+/* Leaflet: tone the OpenStreetMap tiles down to sit on the linen palette. */
+.leaflet-container {
+  @apply bg-stone font-sans;
+}
+.leaflet-tile-pane {
+  filter: saturate(0.35) sepia(0.12) brightness(1.03) contrast(0.95);
+}
+.leaflet-popup-content-wrapper {
+  @apply rounded-lg border border-line shadow-lift;
+}
+.leaflet-popup-content {
+  @apply m-3 text-[13px] leading-snug text-charcoal;
+}
+.leaflet-control-attribution {
+  @apply text-[10px];
+}
+.map-marker {
+  @apply grid place-items-center rounded-full border-2 border-white text-white shadow-lift;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

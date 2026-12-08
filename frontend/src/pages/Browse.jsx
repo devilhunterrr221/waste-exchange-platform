@@ -1,54 +1,44 @@
-import { Inbox, Search, SearchX, SlidersHorizontal } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
+import { Inbox, SearchX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { DIET_TYPES, FOOD_CATEGORIES } from '../lib/constants.js';
-import { useBrowseListings } from '../api/hooks.js';
-import { ListingRow } from '../components/listings/ListingRow.jsx';
+import { useFeed } from '../api/hooks.js';
+import { FeedFilters } from '../components/console/FeedFilters.jsx';
+import { FeedRow } from '../components/console/FeedRow.jsx';
+import { Page } from '../components/layout/AppLayout.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { EmptyState, ErrorState, LoadingRows } from '../components/ui/Feedback.jsx';
+import { Select } from '../components/ui/Field.jsx';
 import { DietMark } from '../components/ui/FoodMarks.jsx';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { cx } from '../lib/cx.js';
-import { PICKUP_WITHIN_OPTIONS, SORT_OPTIONS } from '../lib/options.js';
+import { useDrawers } from '../context/DrawerContext.jsx';
+import { useView } from '../context/ViewContext.jsx';
+import { useDebounced } from '../hooks/useDebounced.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { DIET_TYPES } from '../lib/constants.js';
+import { cx } from '../lib/cx.js';
+import { SORT_OPTIONS } from '../lib/options.js';
 
-const PAGE_SIZE = 20;
-const FILTER_KEYS = ['q', 'city', 'diet', 'category', 'within'];
-
-const csv = (value) => (value ? value.split(',') : []);
-const toggleIn = (list, value) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-
-function CheckboxGroup({ legend, options, selected, onToggle, renderLabel }) {
-  return (
-    <fieldset className="filter-group">
-      <legend className="filter-group__title">{legend}</legend>
-      {options.map((o) => (
-        <label key={o.value} className="check">
-          <input type="checkbox" checked={selected.includes(o.value)} onChange={() => onToggle(o.value)} />
-          {renderLabel ? renderLabel(o) : o.label}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
+const PAGE_SIZE = 30;
+const csv = (v) => (v ? v.split(',') : []);
 
 export default function Browse() {
-  useDocumentTitle('Available food');
+  useDocumentTitle('Surplus feed');
   const { user } = useAuth();
+  const { isNgoView } = useView();
+  const drawers = useDrawers();
   const [params, setParams] = useSearchParams();
-  const [filtersOpen, setFiltersOpen] = useState(false);
-
   const filters = {
-    q: params.get('q') ?? '',
     city: params.get('city') ?? '',
+    group: params.get('group') ?? '',
+    urgent: params.get('urgent') === 'true',
     diet: params.get('diet') ?? '',
-    category: params.get('category') ?? '',
-    within: params.get('within') ?? '',
     sort: params.get('sort') ?? 'expiring',
     page: Number(params.get('page')) || 1,
   };
-  const [search, setSearch] = useState(filters.q);
+  const [search, setSearch] = useState(params.get('q') ?? '');
+  const q = useDebounced(search.trim(), 300);
 
   const update = (patch) =>
     setParams(
@@ -61,180 +51,132 @@ export default function Browse() {
       { replace: true },
     );
 
-  // Receivers start with their own city selected.
+  // Signed-in users start in their own city.
   useEffect(() => {
-    if (user?.role === 'receiver' && !params.has('city') && !params.toString()) update({ city: user.city });
+    if (user && !params.toString()) update({ city: user.city });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Debounce typing into the search box.
   useEffect(() => {
-    if (search === filters.q) return undefined;
-    const t = setTimeout(() => update({ q: search.trim() }), 300);
-    return () => clearTimeout(t);
+    if (q !== (params.get('q') ?? '')) update({ q });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  }, [q]);
 
-  const { data, isPending, isFetching, error, refetch } = useBrowseListings({ ...filters, limit: PAGE_SIZE });
-
-  const activeFilterCount = FILTER_KEYS.filter((k) => k !== 'q' && filters[k]).length;
-  const hasFilters = FILTER_KEYS.some((k) => filters[k]);
-  const clearFilters = () => {
-    setSearch('');
-    setParams(filters.sort !== 'expiring' ? { sort: filters.sort } : {}, { replace: true });
-  };
-
+  const { data, isPending, isFetching, error, refetch } = useFeed({
+    q: params.get('q') ?? '',
+    city: filters.city,
+    group: filters.group,
+    urgent: filters.urgent ? 'true' : '',
+    diet: filters.diet,
+    sort: filters.sort,
+    page: filters.page,
+    limit: PAGE_SIZE,
+  });
+  const anyFilter = Boolean(params.get('q') || filters.group || filters.urgent || filters.diet);
   const cities = [...new Set([...(data?.cities ?? []), ...(filters.city ? [filters.city] : [])])];
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+  const toggleDiet = (v) => {
+    const list = csv(filters.diet);
+    update({ diet: (list.includes(v) ? list.filter((d) => d !== v) : [...list, v]).join(',') });
+  };
 
   return (
-    <div className="container page">
+    <Page>
       <PageHeader
-        title="Available food"
-        description="Surplus food from restaurants, hotels, canteens and caterers, sorted by when pickup closes."
+        title="Surplus feed"
+        description="Every live batch from restaurants, hotels, canteens and caterers, ordered by how soon it expires."
       />
-
-      <div className="browse-layout">
-        <aside className={cx('filters', filtersOpen && 'is-open')} aria-label="Filters">
-          <div className="filter-group">
-            <label className="filter-group__title" htmlFor="city">
-              City
-            </label>
-            <select id="city" className="select" value={filters.city} onChange={(e) => update({ city: e.target.value })}>
+      <div className="panel overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:items-end">
+          <div className="min-w-0 flex-1">
+            <FeedFilters search={search} onSearch={setSearch} group={filters.group} onGroup={(v) => update({ group: v })} urgent={filters.urgent} onUrgent={(v) => update({ urgent: v ? 'true' : '' })} />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={filters.city} onChange={(e) => update({ city: e.target.value })} aria-label="City" className="w-36">
               <option value="">All cities</option>
               {cities.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
               ))}
-            </select>
-          </div>
-
-          <fieldset className="filter-group">
-            <legend className="filter-group__title">Pickup closes</legend>
-            {PICKUP_WITHIN_OPTIONS.map((o) => (
-              <label key={o.value} className="check">
-                <input
-                  type="radio"
-                  name="within"
-                  checked={filters.within === o.value}
-                  onChange={() => update({ within: o.value })}
-                />
-                {o.label}
-              </label>
-            ))}
-          </fieldset>
-
-          <CheckboxGroup
-            legend="Food type"
-            options={DIET_TYPES}
-            selected={csv(filters.diet)}
-            onToggle={(v) => update({ diet: toggleIn(csv(filters.diet), v).join(',') })}
-            renderLabel={(o) => <DietMark type={o.value} withLabel />}
-          />
-
-          <CheckboxGroup
-            legend="Category"
-            options={FOOD_CATEGORIES}
-            selected={csv(filters.category)}
-            onToggle={(v) => update({ category: toggleIn(csv(filters.category), v).join(',') })}
-          />
-
-          {hasFilters && (
-            <button type="button" className="link-button" onClick={clearFilters}>
-              Clear all filters
-            </button>
-          )}
-        </aside>
-
-        <section className="browse-results">
-          <div className="results-toolbar">
-            <div className="search-input">
-              <Search size={16} aria-hidden />
-              <input
-                type="search"
-                className="input"
-                placeholder="Search dishes, ingredients or areas"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                aria-label="Search listings"
-              />
-            </div>
-            <Button
-              className="show-mobile"
-              icon={SlidersHorizontal}
-              aria-expanded={filtersOpen}
-              onClick={() => setFiltersOpen((o) => !o)}
-            >
-              Filters{activeFilterCount ? ` (${activeFilterCount})` : ''}
-            </Button>
-            <select
-              className="select results-toolbar__sort"
-              value={filters.sort}
-              onChange={(e) => update({ sort: e.target.value })}
-              aria-label="Sort listings"
-            >
+            </Select>
+            <Select value={filters.sort} onChange={(e) => update({ sort: e.target.value })} aria-label="Sort" className="w-44">
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
-
-          {data && (
-            <p className="results-count">
-              {data.total === 1 ? '1 listing' : `${data.total} listings`}
-              {filters.city && ` in ${filters.city}`}
-            </p>
-          )}
-
-          {isPending ? (
-            <LoadingRows rows={6} />
-          ) : error ? (
-            <ErrorState error={error} onRetry={refetch} />
-          ) : data.items.length === 0 ? (
-            hasFilters ? (
-              <EmptyState
-                icon={SearchX}
-                title="No food matches these filters"
-                action={<Button onClick={clearFilters}>Clear filters</Button>}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-line-soft bg-stone/40 px-4 py-2">
+          <span className="mr-1 text-[11.5px] font-semibold text-muted">Diet</span>
+          {DIET_TYPES.map((d) => {
+            const on = csv(filters.diet).includes(d.value);
+            return (
+              <button
+                key={d.value}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggleDiet(d.value)}
+                className={cx('h-7 rounded border px-2 transition-colors', on ? 'border-moss bg-moss-tint' : 'border-line bg-alabaster hover:bg-stone')}
               >
-                Try another city or a longer pickup window.
-              </EmptyState>
-            ) : (
-              <EmptyState icon={Inbox} title="Nothing is available right now">
-                New surplus is usually listed after lunch and dinner service. Check back later today.
-              </EmptyState>
-            )
-          ) : (
-            <>
-              <ul className={cx('listing-list', isFetching && 'is-refreshing')}>
-                {data.items.map((listing) => (
-                  <ListingRow key={listing.id} listing={listing} />
-                ))}
-              </ul>
-              {totalPages > 1 && (
-                <nav className="pagination" aria-label="Pages">
-                  <Button size="sm" disabled={filters.page <= 1} onClick={() => update({ page: String(filters.page - 1) })}>
-                    Previous
-                  </Button>
-                  <span>
-                    Page {filters.page} of {totalPages}
-                  </span>
-                  <Button
-                    size="sm"
-                    disabled={filters.page >= totalPages}
-                    onClick={() => update({ page: String(filters.page + 1) })}
-                  >
-                    Next
-                  </Button>
-                </nav>
-              )}
-            </>
-          )}
-        </section>
+                <DietMark type={d.value} withLabel />
+              </button>
+            );
+          })}
+          <span className="mono ml-auto text-[11.5px] text-muted">
+            {data ? `${data.total} batch${data.total === 1 ? '' : 'es'}${filters.city ? ` in ${filters.city}` : ''}` : ''}
+          </span>
+        </div>
+
+        {isPending ? (
+          <LoadingRows rows={6} />
+        ) : error ? (
+          <ErrorState error={error} onRetry={refetch} className="m-4" />
+        ) : data.items.length === 0 ? (
+          <EmptyState
+            icon={anyFilter ? SearchX : Inbox}
+            title={anyFilter ? 'No batches match these filters' : 'Nothing to rescue right now'}
+            compact
+            action={
+              anyFilter && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setSearch('');
+                    setParams(filters.city ? { city: filters.city } : {}, { replace: true });
+                  }}
+                >
+                  Clear filters
+                </Button>
+              )
+            }
+          >
+            {anyFilter ? 'Try another storage type, diet or city.' : 'New surplus is usually listed after lunch and dinner service.'}
+          </EmptyState>
+        ) : (
+          <ul className={cx('transition-opacity', isFetching && 'opacity-70')}>
+            <AnimatePresence initial={false}>
+              {data.items.map((l) => (
+                <FeedRow key={l.id} listing={l} onClaim={user && isNgoView ? drawers.openClaim : undefined} />
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
       </div>
-    </div>
+      {totalPages > 1 && (
+        <nav className="mt-4 flex items-center justify-center gap-3 text-[13px]" aria-label="Pages">
+          <Button size="sm" disabled={filters.page <= 1} onClick={() => update({ page: String(filters.page - 1) })}>
+            Previous
+          </Button>
+          <span className="mono text-muted">
+            {filters.page} / {totalPages}
+          </span>
+          <Button size="sm" disabled={filters.page >= totalPages} onClick={() => update({ page: String(filters.page + 1) })}>
+            Next
+          </Button>
+        </nav>
+      )}
+    </Page>
   );
 }

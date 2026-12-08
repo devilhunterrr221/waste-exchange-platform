@@ -9,7 +9,7 @@ let embedded = null;
 
 /**
  * Connects to MONGO_URI when provided. In development without a URI, starts an embedded
- * MongoDB that persists to server/.data so the app runs without any local install.
+ * MongoDB that persists to backend/.data so the app runs without any local install.
  */
 export async function connectDatabase({ uri = env.mongoUri, ephemeral = false } = {}) {
   let connectionUri = uri;
@@ -25,6 +25,11 @@ export async function connectDatabase({ uri = env.mongoUri, ephemeral = false } 
   }
 
   await mongoose.connect(connectionUri);
+  if (uri && !ephemeral) {
+    // Never log credentials: only the host and database.
+    const { host, name } = mongoose.connection;
+    console.log(`[db] connected to ${host.endsWith('.mongodb.net') ? 'MongoDB Atlas' : 'MongoDB'} at ${host}, database "${name}"`);
+  }
   return mongoose.connection;
 }
 

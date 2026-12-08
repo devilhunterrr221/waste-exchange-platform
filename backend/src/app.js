@@ -20,7 +20,7 @@ export function createApp() {
   app.use(cookieParser());
   if (!env.isTest) app.use(morgan(env.isProduction ? 'combined' : 'dev'));
 
-  app.get('/', (_req, res) => res.json({ name: 'Spareplate API', health: '/api/health' }));
+  app.get('/', (_req, res) => res.json({ name: 'Spare Plate API', health: '/api/health' }));
   app.use('/api', router);
   app.use(notFoundHandler);
 
